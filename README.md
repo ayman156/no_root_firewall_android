@@ -1,22 +1,64 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# جدار ناري بلا رووت (No-Root Firewall)
 
-# Run and deploy your AI Studio app
+تطبيق Android لمراقبة وتصفية حركة الشبكة والتحكم بصلاحيات الإنترنت لكل تطبيق على هاتفك، **دون الحاجة إلى صلاحيات الروت**.
 
-This contains everything you need to run your app locally.
+يعتمد التطبيق على واجهة `VpnService` الرسمية في أندرويد لإنشاء نفق شبكة محلي داخل الهاتف فقط (Loopback TUN Interface)، ولا يرسل بياناتك إلى أي خادم خارجي.
 
-View your app in AI Studio: https://ai.studio/apps/b0b80e5f-238a-44ed-8831-869ec9e0ff58
+## الميزات
 
-## Run Locally
+- تصفية حزم الشبكة (TCP / UDP / ICMP) عبر خدمة VPN محلية.
+- التحكم بصلاحية الإنترنت لكل تطبيق مثبت، عبر **Wi-Fi** و**بيانات الهاتف** بشكل منفصل.
+- فلاتر حسب عنوان IP والمنفذ (Port).
+- سجل اتصالات مباشر لمراقبة التطبيقات والاتصالات أثناء حدوثها.
+- إشعارات فورية عند محاولة تطبيق جديد الاتصال بالإنترنت، مع أزرار **سماح** و**منع**.
+- قائمة انتظار للتطبيقات الجديدة يتم تحديثها عند تثبيت التطبيقات أو إزالتها.
+- تشغيل تلقائي للجدار الناري بعد إعادة تشغيل الهاتف (اختياري).
+- إمكانية إلغاء تثبيت التطبيقات من داخل الجدار الناري.
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+## الصلاحيات المطلوبة
 
+| الصلاحية | السبب |
+|---|---|
+| `INTERNET` و `ACCESS_NETWORK_STATE` | إنشاء النفق والتحقق من حالة الشبكة (Wi-Fi أو بيانات الهاتف). |
+| `FOREGROUND_SERVICE` و `FOREGROUND_SERVICE_SPECIAL_USE` | تشغيل الخدمة في الخلفية. |
+| `POST_NOTIFICATIONS` | عرض إشعارات الحالة والتنبيهات. |
+| `RECEIVE_BOOT_COMPLETED` | التشغيل التلقائي بعد إعادة التشغيل. |
+| `QUERY_ALL_PACKAGES` | عرض التطبيقات المثبتة لإدارة صلاحياتها. |
+| `REQUEST_DELETE_PACKAGES` | طلب إلغاء تثبيت تطبيق من داخل التطبيق. |
 
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
-7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
+عند أول تشغيل للجدار الناري سيطلب أندرويد موافقتك على إنشاء اتصال VPN، وهذا إجراء إلزامي من النظام.
+
+## بنية المشروع
+
+```
+app/src/main/java/com/ayman/norootfirewall/
+├── MainActivity.kt        # نقطة الدخول وواجهة Compose
+├── vpn/                   # MyVpnService (الخدمة الأساسية)، تحليل الحزم، الإشعارات
+├── data/                  # قاعدة البيانات (Room)، DAO، المستودع، التفضيلات (DataStore)
+├── receiver/              # BootCompletedReceiver و PackageMonitorReceiver و FirewallActionReceiver
+└── ui/                    # FirewallViewModel، الشاشات (screens)، والثيم
+```
+
+- **الواجهة:** Jetpack Compose مع Material 3.
+- **قاعدة البيانات:** Room (مع KSP).
+- **الإعدادات:** DataStore Preferences.
+- **المعالجة غير المتزامنة:** Kotlin Coroutines.
+
+## البناء والتشغيل
+
+1. افتح المشروع في CodeAssist.
+2. تأكد من أن الوحدة `app` مفعّلة.
+3. ابنِ التطبيق أو شغّله على جهاز أندرويد (minSdk 24).
+
+إعدادات البناء الأساسية (من `app/module.toml`):
+
+- `applicationId`: `com.ayman.norootfirewall`
+- `compileSdk` / `targetSdk`: 36
+- `minSdk`: 24
+- الإصدار: `1.0.0` (versionCode 1)
+
+## ملاحظات
+
+- التطبيق يعمل محلياً على الجهاز فقط، ولا يحتاج إلى حساب أو مفتاح API.
+- لا يمكن لتطبيق VPN آخر أن يعمل بالتوازي مع هذا الجدار الناري، لأن أندرويد يسمح بنفق VPN واحد في الوقت نفسه.
+- إيقاف الجدار الناري يوقف التصفية فوراً ويعيد الاتصال الطبيعي للتطبيقات.
