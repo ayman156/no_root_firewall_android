@@ -1,0 +1,6 @@
+{
+  "name": "جدار ناري بلا رووت",
+  "description": "تطبيق جدار ناري متكامل بدون صلاحيات الروت (No-Root Firewall) يعتمد على خدمة VpnService المحلية لتصفية حزم الشبكة (TCP/UDP/ICMP) والتحكم بصلاحيات الإنترنت لكل تطبيق عبر الواي فاي وبيانات الهاتف مع فلاتر IP/Port وسجل اتصالات مباشر.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

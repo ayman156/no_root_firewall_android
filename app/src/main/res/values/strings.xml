@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">جدار ناري بلا رووت</string>
+    <string name="vpn_service_label">خدمة الجدار الناري المحلي</string>
+    <string name="vpn_notification_channel_name">حالة الجدار الناري</string>
+    <string name="vpn_alerts_channel_name">تنبيهات الاتصال ومراقبة التطبيقات</string>
+    <string name="vpn_notification_title_active">الجدار الناري نشط ويحمي اتصالك</string>
+    <string name="vpn_notification_text_active">يتم فحص وتصفية حزم البيانات (TCP/UDP) محلياً بدون روت</string>
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_pending">قيد الانتظار</string>
+    <string name="tab_apps">تطبيقات</string>
+    <string name="tab_global">فلاتر عامة</string>
+    <string name="tab_logs">سجل الدخول</string>
+    <string name="btn_start_vpn">ابدأ</string>
+    <string name="btn_stop_vpn">توقف</string>
+    <string name="auto_start_boot">تشغيل تلقائي عند تشغيل الجوال</string>
+    <string name="menu_export_filters">تصدير الفلاتر (Export filters)</string>
+    <string name="menu_import_filters">استيراد الفلاتر (Import filters)</string>
+    <string name="menu_why_vpn">لماذا يحتاج اتصال VPN؟</string>
+    <string name="menu_about">حول جدار ناري بلا رووت</string>
+    <string name="search_apps_hint">ابحث عن اسم التطبيق أو الحزمة...</string>
+    <string name="refresh_apps">تحديث قائمة التطبيقات</string>
+    <string name="pre_filters_title">فلاتر مسبقة (Pre-Filters)</string>
+    <string name="post_filters_title">فلاتر لاحقة (Post-Filters)</string>
+    <string name="add_filter">إضافة فلتر جديد</string>
+    <string name="allow_action">سماح</string>
+    <string name="deny_action">منع</string>
+    <string name="clear_logs">مسح السجل</string>
+    <string name="block_all_apps">قطع عن الكل</string>
+    <string name="allow_all_apps">منح للكل</string>
+    <string name="uninstall_app">إلغاء تثبيت التطبيق</string>
+    <string name="monitor_app_behavior">مراقبة سلوك التطبيق</string>
+</resources>

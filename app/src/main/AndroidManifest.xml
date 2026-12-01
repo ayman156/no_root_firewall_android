@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- الشبكة وحالة الاتصال للتحقق من Wi-Fi مقابل Mobile Data -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- تشغيل خدمة الجدار الناري في الخلفية وإشعارات الحالة والتنبيهات الفورية -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- التشغيل التلقائي عند إقلاع الجهاز (Auto-start on boot) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- إلغاء تثبيت التطبيقات من داخل الجدار الناري (لتطبيقات المستخدم) -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <!-- استعراض كافة التطبيقات المثبتة على الهاتف لإدارة صلاحيات الإنترنت لكل تطبيق -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MyApplication">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.MyApplication">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- خدمة VpnService الأساسية لاعتراض وتصفية حزم البيانات محلياً بدون روت -->
+        <service
+            android:name=".vpn.MyVpnService"
+            android:exported="false"
+            android:label="@string/vpn_service_label"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local No-Root Firewall packet inspection and per-app network filtering via VpnService" />
+        </service>
+
+        <!-- مستقبل حدث إقلاع النظام لتشغيل الجدار الناري تلقائياً إذا فعّل المستخدم الخيار -->
+        <receiver
+            android:name=".receiver.BootCompletedReceiver"
+            android:enabled="true"
+            android:exported="true"
+            android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- مستقبل تثبيت أو إزالة التطبيقات لوضع التطبيقات الجديدة قيد الانتظار ومراقبة اتصالها -->
+        <receiver
+            android:name=".receiver.PackageMonitorReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
+        <!-- مستقبل إجراءات الإشعارات الفورية (سماح / منع) عند محاولة تطبيق جديد الاتصال -->
+        <receiver
+            android:name=".receiver.FirewallActionReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.ayman.norootfirewall.action.ALLOW_APP" />
+                <action android:name="com.ayman.norootfirewall.action.DENY_APP" />
+            </intent-filter>
+        </receiver>
+        <provider
+    android:name="androidx.startup.InitializationProvider"
+    android:authorities="${applicationId}.androidx-startup"
+    android:exported="false"
+    tools:node="merge">
+    <meta-data
+        android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+        android:value="androidx.startup"
+        tools:node="remove" />
+</provider>
+
+    </application>
+
+</manifest>
